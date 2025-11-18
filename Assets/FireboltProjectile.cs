@@ -13,15 +13,22 @@ public class FireboltProjectile : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
     }
 
-    public void Initialize(Vector2 direction, float damage, float speed)
+    public void Initialize(float damage, float speed, float lifetime, Vector3 direction)
     {
         if (rb != null)
         {
             rb.linearVelocity = direction.normalized * speed;
         }
-        
+
         this.damage = damage;
+        this.lifetime = lifetime;
         Destroy(gameObject, lifetime);
+    }
+
+    // Backward compatibility method
+    public void Initialize(Vector2 direction, float damage, float speed)
+    {
+        Initialize(damage, speed, lifetime, direction);
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -29,7 +36,7 @@ public class FireboltProjectile : MonoBehaviour
         var enemy = other.GetComponent<EnemyHealth>();
         if (enemy != null)
         {
-            enemy.TakeDamage((int)damage);  // Convert float to int if needed
+            enemy.TakeDamage(damage);
             Destroy(gameObject);
         }
     }

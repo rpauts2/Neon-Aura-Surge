@@ -7,17 +7,17 @@ public class PlayerMover : MonoBehaviour
     [SerializeField] private float baseMovementSpeed = 6f;
     [SerializeField] private float dashSpeed = 15f;
     [SerializeField] private float dashCooldown = 1f;
-    
+
     public float BaseSpeed => baseMovementSpeed;
-    
+
     private Rigidbody2D rb;
-    private float currentSpeed;
     private bool isDashing;
+    private PlayerProgress playerProgress;
 
     private void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        currentSpeed = baseMovementSpeed;
+        playerProgress = PlayerProgress.Instance;
     }
 
     private void Update()
@@ -30,9 +30,29 @@ public class PlayerMover : MonoBehaviour
     {
         float moveX = Input.GetAxisRaw("Horizontal");
         float moveY = Input.GetAxisRaw("Vertical");
-        
+
         Vector2 movement = new Vector2(moveX, moveY).normalized;
-        rb.linearVelocity = movement * currentSpeed;
+        float effectiveSpeed = GetEffectiveSpeed();
+        rb.linearVelocity = movement * effectiveSpeed;
+    }
+
+    private float GetEffectiveSpeed()
+    {
+        float speed = baseMovementSpeed;
+
+        // Apply speed multiplier from PlayerProgress
+        if (playerProgress != null)
+        {
+            speed *= playerProgress.speedMultiplier;
+        }
+
+        // Apply dash speed if dashing
+        if (isDashing)
+        {
+            speed = dashSpeed;
+        }
+
+        return speed;
     }
 
     private void HandleDash()
@@ -46,19 +66,10 @@ public class PlayerMover : MonoBehaviour
     private System.Collections.IEnumerator Dash()
     {
         isDashing = true;
-        float originalSpeed = currentSpeed;
-        currentSpeed = dashSpeed;
-        
-        yield return new WaitForSeconds(0.2f);
-        
-        currentSpeed = originalSpeed;
-        yield return new WaitForSeconds(dashCooldown);
-        
-        isDashing = false;
-    }
 
-    public void AddSpeedBonus(float bonus)
-    {
-        currentSpeed += bonus;
+        yield return new WaitForSeconds(0.2f);
+
+        isDashing = false;
+        yield return new WaitForSeconds(dashCooldown);
     }
 }

@@ -6,27 +6,55 @@ public class PlayerHealth : MonoBehaviour
     [Header("Health Settings")]
     public float maxHealth = 100f;
     public float healthRegenPerSecond = 0f;
-    
+
     [Header("Events")]
     public UnityEvent<float, float> OnHealthChanged;
     public UnityEvent OnDeath;
-    
+
     private float currentHealth;
+    private PlayerProgress playerProgress;
+
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
-    
+
     void Start()
     {
-        currentHealth = maxHealth;
+        playerProgress = PlayerProgress.Instance;
+
+        // Sync with PlayerProgress if available
+        if (playerProgress != null)
+        {
+            maxHealth = playerProgress.maxHealth;
+            currentHealth = playerProgress.currentHealth;
+        }
+        else
+        {
+            currentHealth = maxHealth;
+        }
+
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
-    
+
     void Update()
     {
-        // Health regeneration
-        if (healthRegenPerSecond > 0 && currentHealth < maxHealth)
+        // Get health regen from PlayerProgress if available
+        float effectiveRegen = healthRegenPerSecond;
+        if (playerProgress != null && playerProgress.healthRegen > 0)
         {
-            Heal(healthRegenPerSecond * Time.deltaTime);
+            effectiveRegen = playerProgress.healthRegen * maxHealth;
+        }
+
+        // Health regeneration
+        if (effectiveRegen > 0 && currentHealth < maxHealth)
+        {
+            Heal(effectiveRegen * Time.deltaTime);
+        }
+
+        // Sync health to PlayerProgress
+        if (playerProgress != null)
+        {
+            playerProgress.currentHealth = currentHealth;
+            playerProgress.maxHealth = maxHealth;
         }
     }
     

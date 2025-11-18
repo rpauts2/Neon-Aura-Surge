@@ -1,10 +1,8 @@
 using UnityEngine;
 
-using UnityEngine;
-
 public class ExperienceOrb : MonoBehaviour
 {
-    public int experienceValue = 1;  // Количество опыта в орбе
+    public float experienceValue = 1f;  // Количество опыта в орбе
     
     // Метод для сбора орба
     public void Collect()

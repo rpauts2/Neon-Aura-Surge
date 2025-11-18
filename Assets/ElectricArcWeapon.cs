@@ -24,7 +24,7 @@ public class ElectricArcWeapon : MonoBehaviour
             var enemy = hit.collider.GetComponent<EnemyHealth>();
             if (enemy != null)
             {
-                enemy.TakeDamage((int)damage);  // Явное приведение к int, если нужно
+                enemy.TakeDamage(damage);
             }
         }
     }

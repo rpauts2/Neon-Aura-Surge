@@ -2,17 +2,17 @@ using UnityEngine;
 
 public class EnemyHealth : MonoBehaviour
 {
-    public int maxHealth = 100;
-    private int currentHealth;
+    public float maxHealth = 100f;
+    private float currentHealth;
     public GameObject experienceOrbPrefab;
-    public int experienceValue = 10;
-    
+    public float experienceValue = 10f;
+
     private void Start()
     {
         currentHealth = maxHealth;
     }
-    
-    public void TakeDamage(int damage)
+
+    public void TakeDamage(float damage)
     {
         currentHealth -= damage;
         if (currentHealth <= 0)

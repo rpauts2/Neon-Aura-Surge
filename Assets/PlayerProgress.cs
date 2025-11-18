@@ -14,6 +14,7 @@ public class PlayerProgress : MonoBehaviour
     public float xpGrowthRate = 1.5f;
     public float basePickupRadius = 2f;
     public float currentPickupRadius;
+    private float pickupRadiusMultiplier = 1f;
     
     [Header("Характеристики")]
     public float currentHealth = 100f;
@@ -34,6 +35,7 @@ public class PlayerProgress : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            currentPickupRadius = basePickupRadius;
             InitializeUpgrades();
         }
         else
@@ -186,12 +188,15 @@ public class PlayerProgress : MonoBehaviour
     
     public void AddAttractionRadiusBonus(float bonus)
     {
-        currentPickupRadius = basePickupRadius * (1 + bonus);
+        // Накапливаем бонус правильно
+        pickupRadiusMultiplier += bonus;
+        currentPickupRadius = basePickupRadius * pickupRadiusMultiplier;
+
         // Обновляем радиус сбора у AuraEnergy
         var aura = FindObjectOfType<AuraEnergy>();
         if (aura != null)
         {
-            aura.IncreasePickupRadius(bonus);
+            aura.IncreasePickupRadius(pickupRadiusMultiplier - 1f);
         }
     }
     

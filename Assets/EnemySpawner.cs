@@ -21,6 +21,19 @@ public class EnemySpawner : MonoBehaviour
     private void Start()
     {
         player = GameObject.FindGameObjectWithTag("Player")?.transform;
+
+        if (player == null)
+        {
+            Debug.LogError("EnemySpawner: Player not found! Make sure Player has 'Player' tag.");
+            return;
+        }
+
+        if (waves == null || waves.Length == 0)
+        {
+            Debug.LogError("EnemySpawner: No waves configured!");
+            return;
+        }
+
         StartCoroutine(SpawnWaves());
     }
 
@@ -30,6 +43,12 @@ public class EnemySpawner : MonoBehaviour
 
         while (true)
         {
+            if (player == null)
+            {
+                Debug.LogWarning("EnemySpawner: Player reference lost!");
+                yield break;
+            }
+
             Wave wave = waves[Random.Range(0, waves.Length)];
             
             for (int i = 0; i < wave.count; i++)

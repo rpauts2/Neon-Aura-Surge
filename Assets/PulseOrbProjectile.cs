@@ -21,7 +21,7 @@ public class PulseOrbProjectile : MonoBehaviour
         var enemy = other.GetComponent<EnemyHealth>();
         if (enemy != null)
         {
-            enemy.TakeDamage((int)damage);  // Явное приведение к int, если нужно
+            enemy.TakeDamage(damage);
         }
         Destroy(gameObject);
     }
